@@ -2,19 +2,23 @@
 
 一个基于 Python 和 Streamlit 的中文 AI 助手，支持多家模型、会话记忆、个人知识库和工具调用。公开体验模式会把模型密钥留在服务器端，并为每位访客单独保存临时对话。
 
-## 一键部署到 Render 并分享
+## 分享给朋友（推荐：Streamlit Community Cloud）
 
-仓库已经包含 `render.yaml`。部署时按下面几步操作：
+项目已配置公开体验模式：朋友打开链接即可聊天，服务端 API Key 不会显示给访客。按下面几步部署：
 
-1. 将仓库推送到自己的 GitHub 账号，并确认 `main` 分支包含 `render.yaml`。
-2. 登录 [Render](https://dashboard.render.com/)，选择 **New → Blueprint**，连接该 GitHub 仓库。
-3. Render 会读取 `render.yaml`。在环境变量页面填写 `AI_API_KEY`（例如你自己的 DeepSeek API Key）。不要把密钥写进 GitHub 文件或发给朋友。
-4. 创建并等待部署完成。打开 Render 显示的 `https://…onrender.com` 地址，就可以分享给朋友。
-5. 默认无需口令，朋友打开链接即可体验。如需限制访问，可在 Render 服务的 **Environment** 页面额外添加 `ACCESS_PASSWORD`。
+1. 确认 GitHub 仓库 `yicaoxun83-arch/my-personal-ai` 的 `main` 分支已包含本项目文件。
+2. 打开 [Streamlit Community Cloud](https://share.streamlit.io/)，使用 GitHub 登录并点 **Create app**。
+3. 选择仓库 `yicaoxun83-arch/my-personal-ai`、分支 `main`、主文件 `app.py`。
+4. 打开 **Advanced settings → Secrets**，粘贴 `.streamlit/secrets.toml.example` 的内容，并把示例 API Key 换成你自己的真实 Key。
+5. 点击 **Deploy**。部署完成后，把页面给出的 `https://…streamlit.app` 链接发给朋友即可。
 
-配置默认使用 DeepSeek。更换服务商时，在 Render 服务的 **Environment** 页面同时调整 `AI_PROVIDER`、`AI_BASE_URL`、`AI_MODEL` 和 `AI_API_KEY`，然后重新部署。Gemini 使用 `AI_PROVIDER=gemini`；Gemini API Key 仍需由服务端配置。
+不要把真实 API Key 写进 GitHub 文件或发给朋友。示例使用 DeepSeek；更换服务商时，在 Secrets 中一起改 `AI_PROVIDER`、`AI_BASE_URL`、`AI_MODEL` 和 `AI_API_KEY`。Gemini 使用 `AI_PROVIDER = "gemini"`，并配置 Gemini API Key。
 
-公开模式下访客不能看到或修改服务端密钥，服务器文件读写和代码执行工具会关闭；会话与记忆仅保存在各自浏览器的临时会话中。Render 免费服务可能在空闲时休眠，首次打开会稍慢；免费实例的本地文件不保证跨重启保存，所以不要把用户资料当作长期存档。详见 [Render 免费实例说明](https://render.com/docs/free)。
+公开模式下访客不能看到或修改服务端密钥，服务器文件读写和代码执行工具会关闭；会话与记忆仅保存在各自浏览器的临时会话中，不作为长期存档。
+
+### Render 备用部署
+
+仓库仍包含 `render.yaml`，可在 Render 选择 **New → Blueprint** 部署。Render 可能要求账户验证；若要求填写银行卡，请按 Render 流程自行决定是否继续，也可改用上面的 Streamlit Community Cloud。
 
 ## 本地运行
 
