@@ -1,0 +1,23 @@
+services:
+  - type: web
+    name: my-personal-ai
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.address 0.0.0.0 --server.port $PORT --server.headless true
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.11
+      - key: PUBLIC_SHARE_MODE
+        value: "true"
+      - key: AI_PROVIDER
+        value: openai_compatible
+      - key: AI_BASE_URL
+        value: https://api.deepseek.com/v1
+      - key: AI_MODEL
+        value: deepseek-chat
+      - key: MAX_USER_MESSAGES_PER_SESSION
+        value: "30"
+      - key: AI_API_KEY
+        sync: false

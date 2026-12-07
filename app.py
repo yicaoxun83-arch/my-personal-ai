@@ -98,19 +98,27 @@ def _init_session_state() -> None:
     if "visitor_msg_count" not in st.session_state:
         st.session_state.visitor_msg_count = 0
 
-    default_ai_name = get_server_secret("AI_NAME", "") or persistent_store.get_setting("ai_name", "小雅")
-    default_preset = persistent_store.get_setting("persona_preset", "全能贴心助手")
-    default_prompt = get_server_secret("AI_PERSONA_PROMPT", "") or persistent_store.get_setting(
-        "system_prompt", PERSONA_PRESETS["全能贴心助手"]["system_prompt"]
+    default_ai_name = get_server_secret("AI_NAME", "") or (
+        "小雅" if PUBLIC_MODE else persistent_store.get_setting("ai_name", "小雅")
+    )
+    default_preset = "全能贴心助手" if PUBLIC_MODE else persistent_store.get_setting(
+        "persona_preset", "全能贴心助手"
+    )
+    default_prompt = get_server_secret("AI_PERSONA_PROMPT", "") or (
+        PERSONA_PRESETS["全能贴心助手"]["system_prompt"]
+        if PUBLIC_MODE
+        else persistent_store.get_setting(
+            "system_prompt", PERSONA_PRESETS["全能贴心助手"]["system_prompt"]
+        )
     )
 
     defaults = {
-        "provider_preset": persistent_store.get_setting("provider_preset", "DeepSeek"),
-        "provider_type": persistent_store.get_setting("provider_type", SERVER_PROVIDER_TYPE),
-        "base_url": persistent_store.get_setting("base_url", SERVER_BASE_URL),
+        "provider_preset": "DeepSeek" if PUBLIC_MODE else persistent_store.get_setting("provider_preset", "DeepSeek"),
+        "provider_type": SERVER_PROVIDER_TYPE if PUBLIC_MODE else persistent_store.get_setting("provider_type", SERVER_PROVIDER_TYPE),
+        "base_url": SERVER_BASE_URL if PUBLIC_MODE else persistent_store.get_setting("base_url", SERVER_BASE_URL),
         "api_key": "" if PUBLIC_MODE else persistent_store.get_setting("api_key", SERVER_API_KEY),
-        "model": persistent_store.get_setting("model", SERVER_MODEL),
-        "temperature": float(persistent_store.get_setting("temperature", "0.7")),
+        "model": SERVER_MODEL if PUBLIC_MODE else persistent_store.get_setting("model", SERVER_MODEL),
+        "temperature": 0.7 if PUBLIC_MODE else float(persistent_store.get_setting("temperature", "0.7")),
         "ai_name": default_ai_name,
         "persona_preset": default_preset,
         "system_prompt": default_prompt,
@@ -284,7 +292,7 @@ with st.sidebar:
             st.session_state.temperature = st.slider(
                 "创造性 Temperature", 0.0, 1.5, float(st.session_state.temperature), 0.1
             )
-        else:
+        elif not PUBLIC_MODE:
             preset_keys = list(PROVIDER_PRESETS.keys())
             current_idx = (
                 preset_keys.index(st.session_state.provider_preset)
@@ -335,6 +343,8 @@ with st.sidebar:
                         st.success(f"连通成功：{reply}")
                     except Exception as exc:
                         st.error(f"连接失败：{exc}")
+        else:
+            st.error("公开体验服务尚未配置模型 API Key。请服务管理员在 Render 的 Environment 中设置 AI_API_KEY。")
 
     with st.expander("🤖 智能体（Agent）能力", expanded=True):
         use_agent_tools = st.toggle("启用自主工具调用", value=True)
@@ -387,17 +397,19 @@ with tab_chat:
             use_container_width=True,
         )
 
-    needs_key = (
-        not SERVER_MANAGED_KEY
-        and not st.session_state.api_key.strip()
+    needs_key = not SERVER_MANAGED_KEY if PUBLIC_MODE else (
+        not st.session_state.api_key.strip()
         and "localhost" not in st.session_state.base_url
         and "127.0.0.1" not in st.session_state.base_url
     )
     if needs_key:
-        st.info(
-            "👋 欢迎来到你的专属 AI 工作室！请先在左侧栏 **⚙️ 模型与 API 配置** 中填入你的 API Key"
-            "（支持 DeepSeek、Google Gemini、OpenAI、通义千问、硅基流动或本地 Ollama），即可开始对话。"
-        )
+        if PUBLIC_MODE:
+            st.info("体验链接正在准备中：管理员配置好模型服务后，朋友打开链接即可直接聊天。")
+        else:
+            st.info(
+                "👋 欢迎来到你的专属 AI 工作室！请先在左侧栏 **⚙️ 模型与 API 配置** 中填入你的 API Key"
+                "（支持 DeepSeek、Google Gemini、OpenAI、通义千问、硅基流动或本地 Ollama），即可开始对话。"
+            )
 
     if PUBLIC_MODE and MAX_VISITOR_MSGS > 0:
         used = int(st.session_state.visitor_msg_count)
@@ -419,7 +431,11 @@ with tab_chat:
     user_prompt = st.chat_input(f"给 {st.session_state.ai_name} 发消息...")
     if user_prompt:
         if needs_key:
-            st.warning("请先在左侧边栏配置 API Key（或切换为本地 Ollama）后再发送消息。")
+            st.warning(
+                "服务管理员尚未配置 AI_API_KEY，请稍后再试。"
+                if PUBLIC_MODE
+                else "请先在左侧边栏配置 API Key（或切换为本地 Ollama）后再发送消息。"
+            )
             st.stop()
         if PUBLIC_MODE and MAX_VISITOR_MSGS > 0 and st.session_state.visitor_msg_count >= MAX_VISITOR_MSGS:
             st.warning(f"本轮体验已达到上限（{MAX_VISITOR_MSGS} 条消息），如需继续请刷新页面开启新会话。")

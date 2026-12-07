@@ -25,45 +25,6 @@ def load_env_file(env_path: Path | None = None) -> dict[str, str]:
     loaded: dict[str, str] = {}
     if not target.exists():
         return loaded
-
-
-def get_server_secret(key: str, default: str = "") -> str:
-    """优先从 Streamlit Secrets 读取配置，其次读取环境变量。"""
-    try:
-        import streamlit as st
-
-        if key in st.secrets:
-            val: Any = st.secrets[key]
-            return str(val)
-    except Exception:
-        pass
-    return os.environ.get(key, default)
-
-
-def parse_bool_flag(value: Any, default: bool = False) -> bool:
-    if isinstance(value, bool):
-        return value
-    if value is None:
-        return default
-    text = str(value).strip().lower()
-    if text in {"1", "true", "yes", "on"}:
-        return True
-    if text in {"0", "false", "no", "off"}:
-        return False
-    return default
-
-
-def parse_int_setting(value: Any, default: int = 0) -> int:
-    try:
-        return max(0, int(str(value).strip()))
-    except (TypeError, ValueError):
-        return default
-
-
-def is_public_share_mode() -> bool:
-    """判断是否启用了适合对外分享的服务端 Secrets 安全模式。"""
-    return parse_bool_flag(get_server_secret("PUBLIC_SHARE_MODE", "false"), default=False)
-
     for raw_line in target.read_text(encoding="utf-8").splitlines():
         line = raw_line.strip()
         if not line or line.startswith("#") or "=" not in line:
